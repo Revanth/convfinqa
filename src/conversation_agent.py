@@ -4,6 +4,7 @@ from src.conversation_context import conversation_context
 
 load_dotenv()
 client = Anthropic()
+#Defining Tools for the modal
 Tools = [
     {
         "name": "add",
@@ -31,7 +32,7 @@ Tools = [
     },
     {
         "name": "multiply",
-        "description": "Multiply two numbers or converting higher units to lower units like millions to thousands or millions to dollars",
+        "description": "Multiply two numbers",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -43,7 +44,7 @@ Tools = [
     },
     {
         "name": "divide",
-        "description": "Divide two numbers or converting lower units to higher units like thousands to millions or thousands to dollars",
+        "description": "Divide two numbers",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -55,7 +56,8 @@ Tools = [
     }
 ]
 
-def execute_tool(tool_name, tool_input):
+def execute_tool(tool_name, tool_input): #Defining the execution steps for the tools
+    result = 0
     if tool_name == "add":
         result = tool_input["a"] + tool_input["b"]
     elif tool_name == "subtract":
@@ -63,11 +65,8 @@ def execute_tool(tool_name, tool_input):
     elif tool_name == "multiply":
         result = tool_input["a"] * tool_input["b"]
     elif tool_name == "divide":
-        if tool_input["b"] == 0:
-            return {"error": "Division by zero is not allowed"}
-        result = round(tool_input["a"] / tool_input["b"], 5)
-    else:
-        return {"error": f"Tool {tool_name} not found"}
+        if tool_input["b"] != 0:
+            result = round(tool_input["a"] / tool_input["b"], 5)
 
     return {"result": str(result)}
 
@@ -75,8 +74,9 @@ def run_conversation_agent(record_id, message, history):
     conv_context = conversation_context(record_id)
     # print("conversation context:", conv_context)
     messages = history.copy()
-    messages.append({"role": "user", "content": message})
-        
+    messages.append({"role": "user", "content": message}) #Adding message to the conversation history
+    
+    """System prompt with clear instructions"""
     system_prompt = f"""
     STRICT OUTPUT: Respond with only a single number or yes/no. No reasoning. No explanation. No text before or after.
 
@@ -104,7 +104,7 @@ def run_conversation_agent(record_id, message, history):
     max_steps = 10
     steps = 0
 
-    while steps < max_steps:
+    while steps < max_steps: #Gaurdrail for avoiding infinite loop and cost
         steps += 1
         response = client.messages.create(
             model="claude-haiku-4-5-20251001",
@@ -116,7 +116,7 @@ def run_conversation_agent(record_id, message, history):
         )
         # print("response:", response)
         # print("stop reason:", response.stop_reason)
-        if response.stop_reason == "tool_use":
+        if response.stop_reason == "tool_use": #Modal stopped for tool use
             messages.append({"role": "assistant", "content": response.content})
             tool_results = []
             for block in response.content:
@@ -125,7 +125,7 @@ def run_conversation_agent(record_id, message, history):
                     tool_results.append({"type": "tool_result", "tool_use_id": block.id, "content": tool_response.get("result", tool_response.get("error", "No result"))})
                     # print("tool response:", tool_response)
             messages.append({"role": "user", "content": tool_results})
-        elif response.stop_reason == "end_turn":
+        elif response.stop_reason == "end_turn": #Modal is ready with the final result
             final_text = ''
             for block in response.content:
                 if block.type == "text":

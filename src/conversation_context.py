@@ -2,6 +2,7 @@ import json
 from src.json_text import json_text
 
 def conversation_context(record_id):
+    '''Extract context from the dataset'''
     record = {}
     pretext = ''
     posttext = ''
