@@ -118,11 +118,13 @@ Evaluation was performed on 200 sample records and the following failure pattern
 
 ## Future Work
 
-1. Structured JSON Response: Currently, the model is prompted to return outputs in either numeric format or Yes/No responses. This can be further improved by updating the prompt to require a structured JSON response format. Using structured JSON outputs would make response parsing more reliable, simplify automated evaluation and reduce ambiguity in model-generated answers.
+1. This tool uses a simple prompt, I am currently working on creating a complex prompt to define edge cases, gaurdrails and safe response.
 
-2. Multi document analysis: At present, the model is designed for single-document analysis. This can be extended to support multi-document analysis by providing multiple documents as input and enabling comparison based questions across those documents. Such an enhancement would allow the system to perform cross-document reasoning, comparative financial analysis and more advanced conversational queries involving multiple sources.
+2. Structured JSON Response: Currently, the model is prompted to return outputs in either numeric format or Yes/No responses. This can be further improved by updating the prompt to require a structured JSON response format. Using structured JSON outputs would make response parsing more reliable, simplify automated evaluation and reduce ambiguity in model-generated answers.
 
-3. Enhanced Error analysis: At present, the evaluation is based on 200 random samples and the accuracy for each conversational turn is reported as turn-wise accuracy. This analysis can be further improved by identifying which turn failures were independent errors and which occurred due to incorrect results carried forward from previous turns.
+3. Multi document analysis: At present, the model is designed for single-document analysis. This can be extended to support multi-document analysis by providing multiple documents as input and enabling comparison based questions across those documents. Such an enhancement would allow the system to perform cross-document reasoning, comparative financial analysis and more advanced conversational queries involving multiple sources.
+
+4. Enhanced Error analysis: At present, the evaluation is based on 200 random samples and the accuracy for each conversational turn is reported as turn-wise accuracy. This analysis can be further improved by identifying which turn failures were independent errors and which occurred due to incorrect results carried forward from previous turns.
 
 Additionally, the dataset includes turn-level program information that can be used to verify whether the model selected the appropriate tools for each step. If the input value was incorrect due to an earlier mistake, but the model still chose the correct tool sequence for the current turn, then that turn may be considered partially correct from a reasoning perspective.
 
